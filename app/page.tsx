@@ -19,7 +19,7 @@ export default function Home() {
           </p>
           <p className="text-lg text-gray-400 mb-12 max-w-2xl mx-auto">
             Discover the perfect soundtrack for your emotions. From jazz to rock, 
-            we've got the vibes you need to match your mood.
+            we&apos;ve got the vibes you need to match your mood.
           </p>
           <Link 
             href="/mood"
@@ -45,30 +45,30 @@ export default function Home() {
           <div className="grid md:grid-cols-3 gap-8">
             {/* Testimonial 1 */}
             <div className="bg-gradient-to-br from-cyan-900/20 to-pink-900/20 p-6 rounded-xl border border-cyan-400/20 hover:border-cyan-400/40 transition-all duration-300">
-              <div className="text-cyan-400 text-4xl mb-4">"</div>
+              <div className="text-cyan-400 text-4xl mb-4">&quot;</div>
               <p className="text-gray-300 mb-4 italic">
-                "FUNKZILLA found me the perfect jazz playlist for my late-night coding sessions. 
-                The mood detection is spot on!"
+                &quot;FUNKZILLA found me the perfect jazz playlist for my late-night coding sessions. 
+                The mood detection is spot on!&quot;
               </p>
               <div className="text-pink-400 font-semibold">- Sarah M., Developer</div>
             </div>
 
             {/* Testimonial 2 */}
             <div className="bg-gradient-to-br from-pink-900/20 to-purple-900/20 p-6 rounded-xl border border-pink-400/20 hover:border-pink-400/40 transition-all duration-300">
-              <div className="text-pink-400 text-4xl mb-4">"</div>
+              <div className="text-pink-400 text-4xl mb-4">&quot;</div>
               <p className="text-gray-300 mb-4 italic">
-                "I never knew I needed funky disco music for my morning workouts until FUNKZILLA 
-                suggested it. Game changer!"
+                &quot;I never knew I needed funky disco music for my morning workouts until FUNKZILLA 
+                suggested it. Game changer!&quot;
               </p>
               <div className="text-purple-400 font-semibold">- Mike R., Fitness Enthusiast</div>
             </div>
 
             {/* Testimonial 3 */}
             <div className="bg-gradient-to-br from-purple-900/20 to-cyan-900/20 p-6 rounded-xl border border-purple-400/20 hover:border-purple-400/40 transition-all duration-300">
-              <div className="text-purple-400 text-4xl mb-4">"</div>
+              <div className="text-purple-400 text-4xl mb-4">&quot;</div>
               <p className="text-gray-300 mb-4 italic">
-                "The record store vibe is incredible! I feel like I'm discovering music 
-                in a vintage vinyl shop every time I visit."
+                &quot;The record store vibe is incredible! I feel like I&apos;m discovering music 
+                in a vintage vinyl shop every time I visit.&quot;
               </p>
               <div className="text-cyan-400 font-semibold">- Emma L., Music Lover</div>
             </div>

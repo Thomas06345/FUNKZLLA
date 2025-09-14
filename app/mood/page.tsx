@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Navbar from '../../components/Navbar';
 import AudioPlayer from '../../components/AudioPlayer';
 
@@ -119,7 +120,7 @@ export default function MoodPage() {
             Mood Chat
           </h1>
           <p className="text-xl text-gray-300 mb-8">
-            Tell us how you're feeling and we'll find the perfect music for you
+            Tell us how you&apos;re feeling and we&apos;ll find the perfect music for you
           </p>
         </div>
 
@@ -154,7 +155,7 @@ export default function MoodPage() {
         {tracks.length > 0 && (
           <div className="mb-8">
             <h2 className="text-3xl font-bold text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-400">
-              Here's Your Mood Music
+              Here&apos;s Your Mood Music
             </h2>
             
             {/* Carousel Container */}
@@ -168,9 +169,11 @@ export default function MoodPage() {
                     >
                       {/* Album Cover */}
                       <div className="relative">
-                        <img
+                        <Image
                           src={track.basic_information.cover_image || '/placeholder-album.jpg'}
                           alt={track.basic_information.title}
+                          width={320}
+                          height={192}
                           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                           onError={(e) => {
                             e.currentTarget.src = '/placeholder-album.jpg';
@@ -215,11 +218,11 @@ export default function MoodPage() {
             <div className="bg-gradient-to-br from-gray-900/30 to-black/30 p-8 rounded-xl border border-cyan-400/20">
               <h3 className="text-2xl font-bold text-cyan-400 mb-4">How it works</h3>
               <p className="text-gray-300 mb-4">
-                Simply type how you're feeling in the search box above. We'll search through thousands of songs 
+                Simply type how you&apos;re feeling in the search box above. We&apos;ll search through thousands of songs 
                 to find the perfect match for your mood.
               </p>
               <p className="text-gray-400 text-sm">
-                Try searching for: "happy", "sad", "energetic", "relaxed", "nostalgic", "romantic", or any other mood!
+                Try searching for: &quot;happy&quot;, &quot;sad&quot;, &quot;energetic&quot;, &quot;relaxed&quot;, &quot;nostalgic&quot;, &quot;romantic&quot;, or any other mood!
               </p>
             </div>
           </div>
