@@ -44,7 +44,19 @@ export async function GET(request: NextRequest) {
 
     // Also search for mood-related genres
     const moodGenres = getMoodGenres(mood);
-    const genreTracks: any[] = [];
+    const genreTracks: Array<{
+      idTrack?: string;
+      strTrack?: string;
+      strArtist?: string;
+      strAlbum?: string;
+      strGenre?: string;
+      strMood?: string;
+      strTrackThumb?: string;
+      intDuration?: string;
+      strDescriptionEN?: string;
+      strDescriptionDE?: string;
+      strMusicVid?: string;
+    }> = [];
     
     for (const genre of moodGenres.slice(0, 3)) { // Limit to 3 genre searches
       try {
@@ -95,7 +107,19 @@ export async function GET(request: NextRequest) {
 }
 
 function getFallbackTracks(mood: string) {
-  const moodTracks: { [key: string]: any[] } = {
+  const moodTracks: { [key: string]: Array<{
+    id: string;
+    title: string;
+    artist: string;
+    album: string;
+    year: string;
+    genre: string;
+    mood: string;
+    cover_image: string;
+    duration: string;
+    description: string;
+    youtube_url: string;
+  }> } = {
     'happy': [
       {
         id: '1',
