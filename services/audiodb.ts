@@ -1,59 +1,92 @@
-// AudioDB API Service
-// Documentation: https://www.theaudiodb.com/api_guide.php
+// Discogs API Service
+// Documentation: https://www.discogs.com/developers/
 
-export interface AudioDBTrack {
-  idTrack: string;
-  idAlbum: string;
-  idArtist: string;
-  idLyric: string;
-  strTrack: string;
-  strAlbum: string;
-  strArtist: string;
-  strArtistAlternate: string;
-  intCD: string;
-  intDuration: string;
-  strGenre: string;
-  strMood: string;
-  strStyle: string;
-  strTheme: string;
-  strDescriptionEN: string;
-  strDescriptionDE: string;
-  strDescriptionFR: string;
-  strDescriptionCN: string;
-  strDescriptionIT: string;
-  strDescriptionJP: string;
-  strDescriptionRU: string;
-  strDescriptionES: string;
-  strDescriptionPT: string;
-  strDescriptionSE: string;
-  strDescriptionNL: string;
-  strDescriptionHU: string;
-  strDescriptionNO: string;
-  strDescriptionIL: string;
-  strDescriptionPL: string;
-  strTrackThumb: string;
-  strTrackLyrics: string;
-  strMusicVid: string;
-  strMusicVidDirector: string;
-  strMusicVidCompany: string;
-  strMusicVidScreen1: string;
-  strMusicVidScreen2: string;
-  strMusicVidScreen3: string;
-  intMusicVidViews: string;
-  intMusicVidLikes: string;
-  intMusicVidDislikes: string;
-  intMusicVidFavorites: string;
-  intMusicVidComments: string;
-  intTrackNumber: string;
-  intLoved: string;
-  intScore: string;
-  intScoreVotes: string;
-  intTotalListeners: string;
-  intTotalPlays: string;
-  strMusicBrainzID: string;
-  strMusicBrainzAlbumID: string;
-  strMusicBrainzArtistID: string;
-  strLocked: string;
+export interface DiscogsRelease {
+  id: number;
+  title: string;
+  year: number;
+  resource_url: string;
+  uri: string;
+  artists: Array<{
+    name: string;
+    anv: string;
+    join: string;
+    role: string;
+    tracks: string;
+    id: number;
+    resource_url: string;
+  }>;
+  artists_sort: string;
+  labels: Array<{
+    name: string;
+    entity_type: string;
+    entity_type_name: string;
+    id: number;
+    resource_url: string;
+  }>;
+  series: any[];
+  companies: any[];
+  formats: Array<{
+    name: string;
+    qty: string;
+    text: string;
+    descriptions: string[];
+  }>;
+  data_quality: string;
+  community: {
+    want: number;
+    have: number;
+  };
+  format_quantity: number;
+  date_added: string;
+  date_changed: string;
+  num_for_sale: number;
+  lowest_price: number;
+  master_id: number;
+  master_url: string;
+  country: string;
+  released: string;
+  notes: string;
+  released_formatted: string;
+  identifiers: Array<{
+    type: string;
+    value: string;
+    description: string;
+  }>;
+  videos: Array<{
+    uri: string;
+    title: string;
+    description: string;
+    duration: number;
+    embed: boolean;
+  }>;
+  genres: string[];
+  styles: string[];
+  tracklist: Array<{
+    position: string;
+    type_: string;
+    title: string;
+    duration: string;
+  }>;
+  extraartists: Array<{
+    name: string;
+    anv: string;
+    join: string;
+    role: string;
+    tracks: string;
+    id: number;
+    resource_url: string;
+  }>;
+  thumb: string;
+  cover_image: string;
+  images: Array<{
+    type: string;
+    uri: string;
+    resource_url: string;
+    uri150: string;
+    width: number;
+    height: number;
+  }>;
 }
 
 export interface AudioDBAlbum {
@@ -164,181 +197,192 @@ export interface AudioDBArtist {
   strLocked: string;
 }
 
+export interface DiscogsSearchResponse {
+  pagination: {
+    page: number;
+    pages: number;
+    per_page: number;
+    items: number;
+    urls: {
+      first: string;
+      prev: string;
+      next: string;
+      last: string;
+    };
+  };
+  results: DiscogsRelease[];
+}
+
 export interface AudioDBResponse<T> {
   track?: T[];
   album?: T[];
   artist?: T[];
 }
 
-class AudioDBService {
-  private apiKey: string;
-  private baseUrl = 'https://theaudiodb.com/api/v1/json';
+class DiscogsService {
+  private userToken: string;
+  private baseUrl = 'https://api.discogs.com';
+  private userAgent = 'Funkzilla/1.0';
 
   constructor() {
-    this.apiKey = process.env.NEXT_PUBLIC_AUDIODB_API_KEY || '';
-    if (!this.apiKey || this.apiKey === 'your_audiodb_api_key_here') {
-      console.warn('AudioDB API key not found. Please add NEXT_PUBLIC_AUDIODB_API_KEY to your .env.local file');
+    this.userToken = process.env.DISCOGS_USER_TOKEN || '';
+    if (!this.userToken) {
+      console.warn('Discogs API token not found. Please add DISCOGS_USER_TOKEN to your .env.local file');
     }
   }
 
-  private async makeRequest<T>(endpoint: string): Promise<AudioDBResponse<T>> {
-    if (!this.apiKey || this.apiKey === 'your_audiodb_api_key_here') {
-      throw new Error('AudioDB API key not configured');
-    }
+  private async makeRequest<T>(endpoint: string): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`;
+    
+    const headers: HeadersInit = {
+      'User-Agent': this.userAgent,
+    };
 
-    const url = `${this.baseUrl}/${this.apiKey}/${endpoint}`;
+    if (this.userToken) {
+      headers['Authorization'] = `Discogs token=${this.userToken}`;
+    }
     
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { headers });
       
       if (!response.ok) {
-        throw new Error(`AudioDB API error: ${response.status} ${response.statusText}`);
+        throw new Error(`Discogs API error: ${response.status} ${response.statusText}`);
       }
 
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('AudioDB API request failed:', error);
+      console.error('Discogs API request failed:', error);
       throw error;
     }
   }
 
-  // Search for tracks by name
-  async searchTracks(trackName: string): Promise<AudioDBTrack[]> {
+  // Search for releases by query
+  async searchReleases(query: string, type: string = 'release'): Promise<DiscogsRelease[]> {
     try {
-      const data = await this.makeRequest<AudioDBTrack>(`searchtrack.php?s=${encodeURIComponent(trackName)}`);
-      return data.track || [];
-    } catch (error) {
-      console.error('Failed to search tracks:', error);
-      return [];
-    }
-  }
-
-  // Search for albums by name
-  async searchAlbums(albumName: string): Promise<AudioDBAlbum[]> {
-    try {
-      const data = await this.makeRequest<AudioDBAlbum>(`searchalbum.php?s=${encodeURIComponent(albumName)}`);
-      return data.album || [];
-    } catch (error) {
-      console.error('Failed to search albums:', error);
-      return [];
-    }
-  }
-
-  // Search for artists by name
-  async searchArtists(artistName: string): Promise<AudioDBArtist[]> {
-    try {
-      const data = await this.makeRequest<AudioDBArtist>(`search.php?s=${encodeURIComponent(artistName)}`);
-      return data.artist || [];
-    } catch (error) {
-      console.error('Failed to search artists:', error);
-      return [];
-    }
-  }
-
-  // Get tracks by mood (searches in track descriptions and genres)
-  async getTracksByMood(mood: string): Promise<AudioDBTrack[]> {
-    try {
-      // Search for tracks and filter by mood-related keywords
-      const tracks = await this.searchTracks(mood);
+      const params = new URLSearchParams({
+        q: query,
+        type: type,
+        per_page: '25'
+      });
       
-      // Also search for mood-related genres
-      const moodGenres = this.getMoodGenres(mood);
-      const genreTracks: AudioDBTrack[] = [];
+      const data = await this.makeRequest<DiscogsSearchResponse>(`/database/search?${params}`);
+      return data.results || [];
+    } catch (error) {
+      console.error('Failed to search releases:', error);
+      return [];
+    }
+  }
+
+  // Search for releases by genre
+  async searchReleasesByGenre(genre: string): Promise<DiscogsRelease[]> {
+    try {
+      const params = new URLSearchParams({
+        genre: genre,
+        type: 'release',
+        per_page: '25'
+      });
       
-      for (const genre of moodGenres) {
-        const genreResults = await this.searchTracks(genre);
-        genreTracks.push(...genreResults);
+      const data = await this.makeRequest<DiscogsSearchResponse>(`/database/search?${params}`);
+      return data.results || [];
+    } catch (error) {
+      console.error('Failed to search releases by genre:', error);
+      return [];
+    }
+  }
+
+  // Get release details by ID
+  async getReleaseById(releaseId: number): Promise<DiscogsRelease | null> {
+    try {
+      const data = await this.makeRequest<DiscogsRelease>(`/releases/${releaseId}`);
+      return data;
+    } catch (error) {
+      console.error('Failed to get release by ID:', error);
+      return null;
+    }
+  }
+
+  // Get releases by mood (searches in genres and styles)
+  async getReleasesByMood(mood: string): Promise<DiscogsRelease[]> {
+    try {
+      // First try searching for the mood directly
+      let releases = await this.searchReleases(mood);
+      
+      // If no results, try searching for mood-related genres
+      if (releases.length === 0) {
+        const moodGenres = this.getMoodGenres(mood);
+        const genreReleases: DiscogsRelease[] = [];
+        
+        for (const genre of moodGenres.slice(0, 3)) { // Limit to 3 genre searches
+          const genreResults = await this.searchReleasesByGenre(genre);
+          genreReleases.push(...genreResults.slice(0, 4)); // Limit to 4 releases per genre
+        }
+        
+        releases = genreReleases;
       }
       
-      // Combine and deduplicate results
-      const allTracks = [...tracks, ...genreTracks];
-      const uniqueTracks = allTracks.filter((track, index, self) => 
-        index === self.findIndex(t => t.idTrack === track.idTrack)
+      // If still no results, try some popular mood-related search terms
+      if (releases.length === 0) {
+        const fallbackTerms = this.getFallbackSearchTerms(mood);
+        for (const term of fallbackTerms.slice(0, 2)) {
+          const termResults = await this.searchReleases(term);
+          releases.push(...termResults.slice(0, 6)); // Limit to 6 releases per term
+          if (releases.length >= 12) break;
+        }
+      }
+      
+      // Deduplicate results
+      const uniqueReleases = releases.filter((release, index, self) => 
+        index === self.findIndex(r => r.id === release.id)
       );
       
-      return uniqueTracks.slice(0, 12); // Limit to 12 results
+      return uniqueReleases.slice(0, 12); // Limit to 12 results
     } catch (error) {
-      console.error('Failed to get tracks by mood:', error);
+      console.error('Failed to get releases by mood:', error);
       return [];
     }
   }
 
-  // Get mood-related genres based on input
+  // Get mood-related genres based on input (Discogs genres)
   private getMoodGenres(mood: string): string[] {
     const moodToGenres: { [key: string]: string[] } = {
-      'happy': ['pop', 'dance', 'reggae', 'ska', 'funk', 'disco'],
-      'sad': ['blues', 'country', 'folk', 'indie', 'alternative'],
-      'energetic': ['rock', 'metal', 'punk', 'electronic', 'techno', 'house'],
-      'relaxed': ['jazz', 'ambient', 'chill', 'lounge', 'classical', 'new age'],
-      'romantic': ['r&b', 'soul', 'ballad', 'soft rock', 'acoustic'],
-      'nostalgic': ['classic rock', 'oldies', 'vintage', 'retro'],
-      'angry': ['metal', 'punk', 'hardcore', 'grunge'],
-      'peaceful': ['ambient', 'meditation', 'spa', 'nature sounds'],
-      'party': ['dance', 'house', 'edm', 'pop', 'funk', 'disco'],
-      'melancholy': ['indie', 'alternative', 'folk', 'singer-songwriter']
+      'happy': ['Pop', 'Dance', 'Reggae', 'Ska', 'Funk', 'Disco', 'Soul'],
+      'sad': ['Blues', 'Country', 'Folk', 'Indie', 'Alternative', 'Singer-Songwriter'],
+      'energetic': ['Rock', 'Metal', 'Punk', 'Electronic', 'Techno', 'House', 'Hardcore'],
+      'relaxed': ['Jazz', 'Ambient', 'Chillout', 'Lounge', 'Classical', 'New Age', 'Downtempo'],
+      'romantic': ['R&B', 'Soul', 'Ballad', 'Soft Rock', 'Acoustic', 'Smooth Jazz'],
+      'nostalgic': ['Classic Rock', 'Oldies', 'Vintage', 'Retro', 'Psychedelic Rock'],
+      'angry': ['Metal', 'Punk', 'Hardcore', 'Grunge', 'Thrash Metal'],
+      'peaceful': ['Ambient', 'Meditation', 'New Age', 'Classical', 'Minimal'],
+      'party': ['Dance', 'House', 'EDM', 'Pop', 'Funk', 'Disco', 'Techno'],
+      'melancholy': ['Indie', 'Alternative', 'Folk', 'Singer-Songwriter', 'Slowcore']
     };
 
     const lowerMood = mood.toLowerCase();
     return moodToGenres[lowerMood] || [mood];
   }
 
-  // Get track details by ID
-  async getTrackById(trackId: string): Promise<AudioDBTrack | null> {
-    try {
-      const data = await this.makeRequest<AudioDBTrack>(`track.php?h=${trackId}`);
-      return data.track?.[0] || null;
-    } catch (error) {
-      console.error('Failed to get track by ID:', error);
-      return null;
-    }
+  // Get fallback search terms for when direct mood search fails
+  private getFallbackSearchTerms(mood: string): string[] {
+    const moodToTerms: { [key: string]: string[] } = {
+      'happy': ['love', 'smile', 'sunshine', 'celebration'],
+      'sad': ['heartbreak', 'tears', 'lonely', 'blue'],
+      'energetic': ['power', 'strong', 'fire', 'energy'],
+      'relaxed': ['peace', 'calm', 'serene', 'tranquil'],
+      'romantic': ['love', 'heart', 'kiss', 'together'],
+      'nostalgic': ['memory', 'yesterday', 'old', 'remember'],
+      'angry': ['rage', 'fury', 'mad', 'storm'],
+      'peaceful': ['zen', 'meditation', 'quiet', 'still'],
+      'party': ['celebration', 'fun', 'dance', 'night'],
+      'melancholy': ['dream', 'wistful', 'bittersweet', 'longing']
+    };
+
+    const lowerMood = mood.toLowerCase();
+    return moodToTerms[lowerMood] || ['music', 'song'];
   }
 
-  // Get album details by ID
-  async getAlbumById(albumId: string): Promise<AudioDBAlbum | null> {
-    try {
-      const data = await this.makeRequest<AudioDBAlbum>(`album.php?m=${albumId}`);
-      return data.album?.[0] || null;
-    } catch (error) {
-      console.error('Failed to get album by ID:', error);
-      return null;
-    }
-  }
-
-  // Get artist details by ID
-  async getArtistById(artistId: string): Promise<AudioDBArtist | null> {
-    try {
-      const data = await this.makeRequest<AudioDBArtist>(`artist.php?i=${artistId}`);
-      return data.artist?.[0] || null;
-    } catch (error) {
-      console.error('Failed to get artist by ID:', error);
-      return null;
-    }
-  }
-
-  // Get popular tracks by artist
-  async getPopularTracksByArtist(artistId: string): Promise<AudioDBTrack[]> {
-    try {
-      const data = await this.makeRequest<AudioDBTrack>(`track.php?i=${artistId}`);
-      return data.track || [];
-    } catch (error) {
-      console.error('Failed to get popular tracks by artist:', error);
-      return [];
-    }
-  }
-
-  // Get album tracks
-  async getAlbumTracks(albumId: string): Promise<AudioDBTrack[]> {
-    try {
-      const data = await this.makeRequest<AudioDBTrack>(`track.php?m=${albumId}`);
-      return data.track || [];
-    } catch (error) {
-      console.error('Failed to get album tracks:', error);
-      return [];
-    }
-  }
 }
 
 // Export a singleton instance
-export const audioDBService = new AudioDBService();
-export default audioDBService;
+export const discogsService = new DiscogsService();
+export default discogsService;

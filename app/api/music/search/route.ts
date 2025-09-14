@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { discogsService } from '../../../../services/discogs';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -8,98 +9,46 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Mood parameter is required' }, { status: 400 });
   }
 
-  const apiKey = process.env.NEXT_PUBLIC_AUDIODB_API_KEY;
-  
-  if (!apiKey || apiKey === 'your_audiodb_api_key_here') {
-    return NextResponse.json({ 
-      error: 'AudioDB API key not configured',
-      tracks: [] 
-    }, { status: 200 });
-  }
-
   try {
-    // Search for tracks by mood using AudioDB API
-    const searchUrl = `https://theaudiodb.com/api/v1/json/${apiKey}/searchtrack.php?s=${encodeURIComponent(mood)}`;
+    console.log('Searching Discogs for mood:', mood);
     
-    console.log('Searching AudioDB with URL:', searchUrl);
+    // Try to get releases from Discogs API
+    const discogsReleases = await discogsService.getReleasesByMood(mood);
     
-    const response = await fetch(searchUrl);
+    console.log(`Discogs API returned ${discogsReleases.length} releases for mood: ${mood}`);
     
-    if (!response.ok) {
-      console.log('AudioDB API error:', response.status, response.statusText);
-      throw new Error(`AudioDB API error: ${response.status}`);
-    }
+    if (discogsReleases.length > 0) {
+      console.log(`Found ${discogsReleases.length} releases from Discogs`);
+      
+      // Convert Discogs releases to our format and limit to 3 results
+      const convertedTracks = discogsReleases.slice(0, 3).map((release, index) => {
+        const artist = release.artists && release.artists.length > 0 ? release.artists[0].name : 'Unknown Artist';
+        const firstTrack = release.tracklist && release.tracklist.length > 0 ? release.tracklist[0] : null;
+        
+        return {
+          id: release.id.toString(),
+          title: firstTrack ? firstTrack.title : release.title,
+          artist: artist,
+          album: release.title,
+          year: release.year ? release.year.toString() : 'Unknown',
+          genre: release.genres && release.genres.length > 0 ? release.genres[0] : 'Unknown Genre',
+          mood: mood,
+          cover_image: release.cover_image || release.thumb || '/placeholder-album.jpg',
+          duration: firstTrack && firstTrack.duration ? firstTrack.duration : 'Unknown',
+          description: `A ${mood} release by ${artist} from ${release.year || 'unknown year'}`,
+          youtube_url: `https://www.youtube.com/results?search_query=${encodeURIComponent((firstTrack ? firstTrack.title : release.title) + ' ' + artist)}`
+        };
+      });
 
-    const data = await response.json();
-    console.log('AudioDB response:', data);
-    
-    const tracks = data.track || [];
-    
-    if (tracks.length === 0) {
-      console.log('No tracks found from AudioDB, using fallback data');
-      // Return fallback data when no tracks found
+      return NextResponse.json({ tracks: convertedTracks });
+    } else {
+      console.log('No releases found from Discogs, using fallback data for mood:', mood);
       const fallbackTracks = getFallbackTracks(mood);
+      console.log(`Fallback returned ${fallbackTracks.length} tracks for mood: ${mood}`);
       return NextResponse.json({ tracks: fallbackTracks });
     }
-
-    // Also search for mood-related genres
-    const moodGenres = getMoodGenres(mood);
-    const genreTracks: Array<{
-      idTrack?: string;
-      strTrack?: string;
-      strArtist?: string;
-      strAlbum?: string;
-      strGenre?: string;
-      strMood?: string;
-      strTrackThumb?: string;
-      intDuration?: string;
-      strDescriptionEN?: string;
-      strDescriptionDE?: string;
-      strMusicVid?: string;
-    }> = [];
-    
-    for (const genre of moodGenres.slice(0, 3)) { // Limit to 3 genre searches
-      try {
-        const genreUrl = `https://theaudiodb.com/api/v1/json/${apiKey}/searchtrack.php?s=${encodeURIComponent(genre)}`;
-        const genreResponse = await fetch(genreUrl);
-        
-        if (genreResponse.ok) {
-          const genreData = await genreResponse.json();
-          if (genreData.track) {
-            genreTracks.push(...genreData.track.slice(0, 2)); // Limit to 2 tracks per genre
-          }
-        }
-      } catch (error) {
-        console.error(`Error searching genre ${genre}:`, error);
-      }
-    }
-
-    // Combine and deduplicate results
-    const allTracks = [...tracks, ...genreTracks];
-    const uniqueTracks = allTracks.filter((track, index, self) => 
-      index === self.findIndex(t => t.idTrack === track.idTrack)
-    );
-
-    // Convert to our format
-    const convertedTracks = uniqueTracks.slice(0, 12).map((track, index) => ({
-      id: track.idTrack || index.toString(),
-      title: track.strTrack || 'Unknown Track',
-      artist: track.strArtist || 'Unknown Artist',
-      album: track.strAlbum || 'Unknown Album',
-      year: new Date().getFullYear().toString(),
-      genre: track.strGenre || 'Unknown Genre',
-      mood: track.strMood || mood,
-      cover_image: track.strTrackThumb || '/placeholder-album.jpg',
-      duration: track.intDuration ? 
-        `${Math.floor(parseInt(track.intDuration) / 60)}:${(parseInt(track.intDuration) % 60).toString().padStart(2, '0')}` : 
-        'Unknown',
-      description: track.strDescriptionEN || track.strDescriptionDE || `A ${mood} track by ${track.strArtist}`,
-      youtube_url: track.strMusicVid || `https://www.youtube.com/results?search_query=${encodeURIComponent(track.strTrack + ' ' + track.strArtist)}`
-    }));
-
-    return NextResponse.json({ tracks: convertedTracks });
   } catch (error) {
-    console.error('AudioDB API error:', error);
+    console.error('Discogs API error:', error);
     // Return fallback data when API fails
     const fallbackTracks = getFallbackTracks(mood);
     return NextResponse.json({ tracks: fallbackTracks });
@@ -283,10 +232,308 @@ function getFallbackTracks(mood: string) {
         description: 'A contemplative jazz masterpiece for quiet moments',
         youtube_url: 'https://www.youtube.com/results?search_query=Miles+Davis+Blue+in+Green'
       }
+    ],
+    'romantic': [
+      {
+        id: '13',
+        title: 'Perfect',
+        artist: 'Ed Sheeran',
+        album: '÷ (Divide)',
+        year: '2017',
+        genre: 'Pop',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:23',
+        description: 'A beautiful love song perfect for romantic moments',
+        youtube_url: 'https://www.youtube.com/results?search_query=Ed+Sheeran+Perfect'
+      },
+      {
+        id: '14',
+        title: 'All of Me',
+        artist: 'John Legend',
+        album: 'Love in the Future',
+        year: '2013',
+        genre: 'R&B',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:29',
+        description: 'A heartfelt ballad about unconditional love',
+        youtube_url: 'https://www.youtube.com/results?search_query=John+Legend+All+of+Me'
+      },
+      {
+        id: '15',
+        title: 'Thinking Out Loud',
+        artist: 'Ed Sheeran',
+        album: 'x (Multiply)',
+        year: '2014',
+        genre: 'Pop',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:41',
+        description: 'A timeless love song about growing old together',
+        youtube_url: 'https://www.youtube.com/results?search_query=Ed+Sheeran+Thinking+Out+Loud'
+      }
+    ],
+    'nostalgic': [
+      {
+        id: '16',
+        title: 'Yesterday',
+        artist: 'The Beatles',
+        album: 'Help!',
+        year: '1965',
+        genre: 'Rock',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '2:05',
+        description: 'A timeless classic about longing for the past',
+        youtube_url: 'https://www.youtube.com/results?search_query=Beatles+Yesterday'
+      },
+      {
+        id: '17',
+        title: 'Hotel California',
+        artist: 'Eagles',
+        album: 'Hotel California',
+        year: '1976',
+        genre: 'Rock',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '6:30',
+        description: 'An iconic rock anthem that captures the spirit of the 70s',
+        youtube_url: 'https://www.youtube.com/results?search_query=Eagles+Hotel+California'
+      },
+      {
+        id: '18',
+        title: 'Bohemian Rhapsody',
+        artist: 'Queen',
+        album: 'A Night at the Opera',
+        year: '1975',
+        genre: 'Rock',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '5:55',
+        description: 'A legendary rock opera that defined a generation',
+        youtube_url: 'https://www.youtube.com/results?search_query=Queen+Bohemian+Rhapsody'
+      }
+    ],
+    'angry': [
+      {
+        id: '19',
+        title: 'Enter Sandman',
+        artist: 'Metallica',
+        album: 'Metallica',
+        year: '1991',
+        genre: 'Metal',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '5:31',
+        description: 'A powerful metal anthem that channels raw energy',
+        youtube_url: 'https://www.youtube.com/results?search_query=Metallica+Enter+Sandman'
+      },
+      {
+        id: '20',
+        title: 'Killing in the Name',
+        artist: 'Rage Against the Machine',
+        album: 'Rage Against the Machine',
+        year: '1992',
+        genre: 'Rap Metal',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '5:13',
+        description: 'An aggressive protest song with intense energy',
+        youtube_url: 'https://www.youtube.com/results?search_query=Rage+Against+Machine+Killing+Name'
+      },
+      {
+        id: '21',
+        title: 'Smells Like Teen Spirit',
+        artist: 'Nirvana',
+        album: 'Nevermind',
+        year: '1991',
+        genre: 'Grunge',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '5:01',
+        description: 'The grunge anthem that defined a generation',
+        youtube_url: 'https://www.youtube.com/results?search_query=Nirvana+Smells+Like+Teen+Spirit'
+      }
+    ],
+    'peaceful': [
+      {
+        id: '22',
+        title: 'Orinoco Flow',
+        artist: 'Enya',
+        album: 'Watermark',
+        year: '1988',
+        genre: 'New Age',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:26',
+        description: 'A serene new age classic that brings inner peace',
+        youtube_url: 'https://www.youtube.com/results?search_query=Enya+Orinoco+Flow'
+      },
+      {
+        id: '23',
+        title: 'Only Time',
+        artist: 'Enya',
+        album: 'A Day Without Rain',
+        year: '2000',
+        genre: 'New Age',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '3:38',
+        description: 'A meditative piece perfect for reflection',
+        youtube_url: 'https://www.youtube.com/results?search_query=Enya+Only+Time'
+      },
+      {
+        id: '24',
+        title: 'Weightless',
+        artist: 'Marconi Union',
+        album: 'Weightless',
+        year: '2011',
+        genre: 'Ambient',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '8:10',
+        description: 'The most relaxing song ever recorded',
+        youtube_url: 'https://www.youtube.com/results?search_query=Marconi+Union+Weightless'
+      }
+    ],
+    'party': [
+      {
+        id: '25',
+        title: 'Get Lucky',
+        artist: 'Daft Punk',
+        album: 'Random Access Memories',
+        year: '2013',
+        genre: 'Electronic',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '6:09',
+        description: 'A funky electronic anthem perfect for dancing',
+        youtube_url: 'https://www.youtube.com/results?search_query=Daft+Punk+Get+Lucky'
+      },
+      {
+        id: '26',
+        title: 'Uptown Funk',
+        artist: 'Bruno Mars',
+        album: 'Uptown Special',
+        year: '2014',
+        genre: 'Funk',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:30',
+        description: 'An infectious funk song that gets everyone moving',
+        youtube_url: 'https://www.youtube.com/results?search_query=Bruno+Mars+Uptown+Funk'
+      },
+      {
+        id: '27',
+        title: 'I Gotta Feeling',
+        artist: 'The Black Eyed Peas',
+        album: 'The E.N.D.',
+        year: '2009',
+        genre: 'Pop',
+        mood: mood,
+        cover_image: '/placeholder-album.jpg',
+        duration: '4:49',
+        description: 'The ultimate party anthem that celebrates good times',
+        youtube_url: 'https://www.youtube.com/results?search_query=Black+Eyed+Peas+I+Gotta+Feeling'
+      }
     ]
   };
 
-  return moodTracks[mood.toLowerCase()] || moodTracks['happy'];
+  // Try to find a match for the mood, including partial matches
+  const lowerMood = mood.toLowerCase();
+  
+  // Check for exact matches first
+  if (moodTracks[lowerMood]) {
+    // Add some randomization to the order of tracks
+    const tracks = [...moodTracks[lowerMood]];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  
+  // Check for partial matches
+  for (const [key, tracks] of Object.entries(moodTracks)) {
+    if (lowerMood.includes(key) || key.includes(lowerMood)) {
+      // Add some randomization to the order of tracks
+      const shuffledTracks = [...tracks];
+      for (let i = shuffledTracks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledTracks[i], shuffledTracks[j]] = [shuffledTracks[j], shuffledTracks[i]];
+      }
+      return shuffledTracks;
+    }
+  }
+  
+  // Check for common mood keywords
+  if (lowerMood.includes('joy') || lowerMood.includes('cheer') || lowerMood.includes('upbeat')) {
+    const tracks = [...moodTracks['happy']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  if (lowerMood.includes('down') || lowerMood.includes('blue') || lowerMood.includes('melancholy')) {
+    const tracks = [...moodTracks['sad']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  if (lowerMood.includes('pump') || lowerMood.includes('energy') || lowerMood.includes('intense')) {
+    const tracks = [...moodTracks['energetic']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  if (lowerMood.includes('calm') || lowerMood.includes('peace') || lowerMood.includes('chill')) {
+    const tracks = [...moodTracks['relaxed']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  
+  // Try to find a more appropriate default based on mood keywords
+  if (lowerMood.includes('sad') || lowerMood.includes('down') || lowerMood.includes('blue') || lowerMood.includes('melancholy') || lowerMood.includes('lonely')) {
+    const tracks = [...moodTracks['sad']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  if (lowerMood.includes('energy') || lowerMood.includes('pump') || lowerMood.includes('intense') || lowerMood.includes('motivated') || lowerMood.includes('excited')) {
+    const tracks = [...moodTracks['energetic']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  if (lowerMood.includes('calm') || lowerMood.includes('peace') || lowerMood.includes('chill') || lowerMood.includes('mellow') || lowerMood.includes('relax')) {
+    const tracks = [...moodTracks['relaxed']];
+    for (let i = tracks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    }
+    return tracks;
+  }
+  
+  // Default to happy if no match found
+  const tracks = [...moodTracks['happy']];
+  for (let i = tracks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+  }
+  return tracks;
 }
 
 function getMoodGenres(mood: string): string[] {

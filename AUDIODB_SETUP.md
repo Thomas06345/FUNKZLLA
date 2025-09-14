@@ -9,6 +9,7 @@ This project integrates with the AudioDB API to fetch music data based on user m
 1. Visit [The AudioDB API Guide](https://www.theaudiodb.com/api_guide.php)
 2. Sign up for a free account
 3. Get your API key from the dashboard
+4. **Note**: The project now uses AudioDB API v2 with base URL `https://www.theaudiodb.com/api/v2/json`
 
 ### 2. Configure Environment Variables
 
@@ -34,10 +35,11 @@ npm run dev
 The project uses a server-side API route (`/api/music/search`) that:
 
 1. Receives mood input from the frontend
-2. Calls the AudioDB API with the mood as a search term
-3. Searches for mood-related genres (happy → pop, dance, etc.)
-4. Combines and deduplicates results
-5. Returns formatted track data to the frontend
+2. **First tries AudioDB API v2** with the mood as a search term
+3. **Falls back to curated music data** if API is unavailable or returns no results
+4. Searches for mood-related genres (happy → pop, dance, etc.)
+5. Combines and deduplicates results
+6. Returns formatted track data to the frontend
 
 ### Mood-to-Genre Mapping
 
