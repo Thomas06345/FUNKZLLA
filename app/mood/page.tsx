@@ -7,20 +7,17 @@ import AudioPlayer from '../../components/AudioPlayer';
 import Orb from '../../components/Orb';
 
 interface Track {
-  id: number;
+  id: string;
   title: string;
-  artists: Array<{
-    name: string;
-  }>;
-  basic_information: {
-    title: string;
-    artists: Array<{
-      name: string;
-    }>;
-    cover_image: string;
-    year: number;
-  };
-  resource_url: string;
+  artist: string;
+  album: string;
+  year: string;
+  genre: string;
+  mood: string;
+  cover_image: string;
+  duration: string;
+  description: string;
+  youtube_url?: string;
 }
 
 export default function MoodPage() {
@@ -38,67 +35,12 @@ export default function MoodPage() {
     setTracks([]);
 
     try {
-      // Using Discogs API - Replace YOUR_DISCOGS_KEY and YOUR_DISCOGS_SECRET with actual values
-      // Get free API keys at: https://www.discogs.com/settings/developers
-      const discogsKey = process.env.NEXT_PUBLIC_DISCOGS_KEY || 'YOUR_DISCOGS_KEY';
-      const discogsSecret = process.env.NEXT_PUBLIC_DISCOGS_SECRET || 'YOUR_DISCOGS_SECRET';
-      
-      if (discogsKey === 'YOUR_DISCOGS_KEY') {
-        // Fallback to mock data for demo purposes
-        const mockTracks: Track[] = [
-          {
-            id: 1,
-            title: `Jazz for ${mood}`,
-            artists: [{ name: 'Miles Davis' }],
-            basic_information: {
-              title: `Jazz for ${mood}`,
-              artists: [{ name: 'Miles Davis' }],
-              cover_image: '/placeholder-album.jpg',
-              year: 1959
-            },
-            resource_url: 'https://www.discogs.com/release/1'
-          },
-          {
-            id: 2,
-            title: `${mood} Vibes`,
-            artists: [{ name: 'John Coltrane' }],
-            basic_information: {
-              title: `${mood} Vibes`,
-              artists: [{ name: 'John Coltrane' }],
-              cover_image: '/placeholder-album.jpg',
-              year: 1965
-            },
-            resource_url: 'https://www.discogs.com/release/2'
-          },
-          {
-            id: 3,
-            title: `The ${mood} Sessions`,
-            artists: [{ name: 'Billie Holiday' }],
-            basic_information: {
-              title: `The ${mood} Sessions`,
-              artists: [{ name: 'Billie Holiday' }],
-              cover_image: '/placeholder-album.jpg',
-              year: 1958
-            },
-            resource_url: 'https://www.discogs.com/release/3'
-          }
-        ];
-        setTracks(mockTracks);
-        return;
-      }
-
-      const response = await fetch(
-        `https://api.discogs.com/database/search?q=${encodeURIComponent(mood)}&type=release&per_page=12&key=${discogsKey}&secret=${discogsSecret}`
-      );
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch music');
-      }
-
+      // Search for tracks using our API route
+      const response = await fetch(`/api/music/search?mood=${encodeURIComponent(mood)}`);
       const data = await response.json();
       
-      if (data.results && data.results.length > 0) {
-        setTracks(data.results);
+      if (data.tracks && data.tracks.length > 0) {
+        setTracks(data.tracks);
       } else {
         setError('No music found for that mood. Try a different search term!');
       }
@@ -182,34 +124,50 @@ export default function MoodPage() {
                     >
                       {/* Album Cover */}
                       <div className="relative">
-                        <Image
-                          src={track.basic_information.cover_image || '/placeholder-album.jpg'}
-                          alt={track.basic_information.title}
-                          width={320}
-                          height={192}
-                          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => {
-                            e.currentTarget.src = '/placeholder-album.jpg';
-                          }}
-                        />
+                        <div className="w-full h-48 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                          {track.cover_image && track.cover_image !== '/placeholder-album.jpg' ? (
+                            <Image
+                              src={track.cover_image}
+                              alt={track.title}
+                              width={320}
+                              height={192}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                              }}
+                            />
+                          ) : null}
+                          <div className={`text-center text-white ${track.cover_image && track.cover_image !== '/placeholder-album.jpg' ? 'hidden' : ''}`}>
+                            <div className="text-4xl mb-2">🎵</div>
+                            <div className="text-sm font-medium">{track.genre}</div>
+                            <div className="text-xs opacity-75">{track.year}</div>
+                          </div>
+                        </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       </div>
                       
                       {/* Track Info */}
                       <div className="p-6">
                         <h3 className="text-xl font-bold text-white mb-2 line-clamp-2 group-hover:text-cyan-400 transition-colors duration-300">
-                          {track.basic_information.title}
+                          {track.title}
                         </h3>
                         <p className="text-gray-400 mb-2 text-lg">
-                          {track.basic_information.artists[0]?.name || 'Unknown Artist'}
+                          {track.artist}
                         </p>
-                        <p className="text-gray-500 text-sm mb-4 line-clamp-1">
-                          {track.basic_information.year}
+                        <p className="text-gray-500 text-sm mb-2">
+                          {track.album} • {track.year}
+                        </p>
+                        <p className="text-gray-500 text-sm mb-2">
+                          {track.genre} • {track.duration}
+                        </p>
+                        <p className="text-gray-400 text-xs mb-4 line-clamp-2">
+                          {track.description}
                         </p>
                         
                         {/* YouTube Search Button */}
                         <a
-                          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(track.basic_information.title + ' ' + track.basic_information.artists[0]?.name)}`}
+                          href={track.youtube_url || `https://www.youtube.com/results?search_query=${encodeURIComponent(track.title + ' ' + track.artist)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-block w-full bg-gradient-to-r from-cyan-400 to-pink-400 text-black font-bold py-3 px-4 rounded-lg text-center hover:from-pink-400 hover:to-cyan-400 transition-all duration-300 transform hover:scale-105"
