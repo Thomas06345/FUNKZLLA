@@ -1,103 +1,89 @@
-import Image from "next/image";
+import Navbar from '../components/Navbar';
+import AudioPlayer from '../components/AudioPlayer';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-black">
+      <Navbar />
+      
+      {/* Hero Banner */}
+      <section className="relative bg-gradient-to-br from-purple-900 via-black to-cyan-900 min-h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-black/50"></div>
+        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+          <h1 className="text-6xl md:text-8xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-400 to-purple-400 animate-pulse">
+            FUNKZILLA
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-300 mb-8 font-light">
+            Music for Every Mood
+          </p>
+          <p className="text-lg text-gray-400 mb-12 max-w-2xl mx-auto">
+            Discover the perfect soundtrack for your emotions. From jazz to rock, 
+            we've got the vibes you need to match your mood.
+          </p>
+          <Link 
+            href="/mood"
+            className="inline-block bg-gradient-to-r from-cyan-400 to-pink-400 text-black px-8 py-4 rounded-full text-xl font-bold hover:from-pink-400 hover:to-cyan-400 transition-all duration-300 shadow-lg hover:shadow-cyan-400/50 transform hover:scale-105"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            Enter the Record Store
+          </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+        
+        {/* Animated background elements */}
+        <div className="absolute top-20 left-10 w-20 h-20 border-2 border-cyan-400/30 rounded-full animate-spin"></div>
+        <div className="absolute bottom-20 right-10 w-32 h-32 border-2 border-pink-400/30 rounded-full animate-pulse"></div>
+        <div className="absolute top-1/2 left-1/4 w-16 h-16 border-2 border-purple-400/30 rounded-full animate-bounce"></div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-20 px-6 bg-gradient-to-r from-gray-900 to-black">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-center mb-16 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-400">
+            What People Are Saying
+          </h2>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Testimonial 1 */}
+            <div className="bg-gradient-to-br from-cyan-900/20 to-pink-900/20 p-6 rounded-xl border border-cyan-400/20 hover:border-cyan-400/40 transition-all duration-300">
+              <div className="text-cyan-400 text-4xl mb-4">"</div>
+              <p className="text-gray-300 mb-4 italic">
+                "FUNKZILLA found me the perfect jazz playlist for my late-night coding sessions. 
+                The mood detection is spot on!"
+              </p>
+              <div className="text-pink-400 font-semibold">- Sarah M., Developer</div>
+            </div>
+
+            {/* Testimonial 2 */}
+            <div className="bg-gradient-to-br from-pink-900/20 to-purple-900/20 p-6 rounded-xl border border-pink-400/20 hover:border-pink-400/40 transition-all duration-300">
+              <div className="text-pink-400 text-4xl mb-4">"</div>
+              <p className="text-gray-300 mb-4 italic">
+                "I never knew I needed funky disco music for my morning workouts until FUNKZILLA 
+                suggested it. Game changer!"
+              </p>
+              <div className="text-purple-400 font-semibold">- Mike R., Fitness Enthusiast</div>
+            </div>
+
+            {/* Testimonial 3 */}
+            <div className="bg-gradient-to-br from-purple-900/20 to-cyan-900/20 p-6 rounded-xl border border-purple-400/20 hover:border-purple-400/40 transition-all duration-300">
+              <div className="text-purple-400 text-4xl mb-4">"</div>
+              <p className="text-gray-300 mb-4 italic">
+                "The record store vibe is incredible! I feel like I'm discovering music 
+                in a vintage vinyl shop every time I visit."
+              </p>
+              <div className="text-cyan-400 font-semibold">- Emma L., Music Lover</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-black border-t border-cyan-400/20 py-8 px-6">
+        <div className="max-w-6xl mx-auto text-center text-gray-400">
+          <p>&copy; 2024 FUNKZILLA. All rights reserved. Made with ❤️ for music lovers.</p>
+        </div>
       </footer>
+
+      <AudioPlayer />
     </div>
   );
 }
