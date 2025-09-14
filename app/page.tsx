@@ -1,6 +1,7 @@
 import Navbar from '../components/Navbar';
 import AudioPlayer from '../components/AudioPlayer';
 import Link from 'next/link';
+import Orb from '../components/Orb';
 
 export default function Home() {
   return (
@@ -9,8 +10,17 @@ export default function Home() {
       
       {/* Hero Banner */}
       <section className="relative bg-gradient-to-br from-purple-900 via-black to-cyan-900 min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-black/50"></div>
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+        {/* Orb Background */}
+        <div className="absolute inset-0 w-full h-full">
+          <Orb
+            hoverIntensity={0.5}
+            rotateOnHover={true}
+            hue={0}
+            forceHoverState={false}
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/50 z-10"></div>
+        <div className="relative z-20 text-center px-6 max-w-4xl mx-auto">
           <h1 className="text-6xl md:text-8xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-400 to-purple-400 animate-pulse">
             FUNKZILLA
           </h1>
@@ -28,7 +38,7 @@ export default function Home() {
             Enter the Record Store
           </Link>
         </div>
-        
+       
         {/* Animated background elements */}
         <div className="absolute top-20 left-10 w-20 h-20 border-2 border-cyan-400/30 rounded-full animate-spin"></div>
         <div className="absolute bottom-20 right-10 w-32 h-32 border-2 border-pink-400/30 rounded-full animate-pulse"></div>
