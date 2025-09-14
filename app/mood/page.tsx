@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Navbar from '../../components/Navbar';
 import AudioPlayer from '../../components/AudioPlayer';
 import Orb from '../../components/Orb';
+import MusicChatbot from '../../components/MusicChatbot';
 
 interface Track {
   id: string;
@@ -25,6 +26,7 @@ export default function MoodPage() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
 
   const searchMusic = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,6 +204,12 @@ export default function MoodPage() {
       </div>
 
       <AudioPlayer />
+      
+      {/* Music Chatbot */}
+      <MusicChatbot 
+        isOpen={isChatbotOpen} 
+        onToggle={() => setIsChatbotOpen(!isChatbotOpen)} 
+      />
     </div>
   );
 }

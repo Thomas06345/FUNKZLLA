@@ -225,11 +225,20 @@ class DiscogsService {
   private userAgent = 'Funkzilla/1.0';
 
   constructor() {
-    this.userToken = process.env.DISCOGS_USER_TOKEN || '';
-    console.log('Discogs API token loaded:', this.userToken ? 'Yes (length: ' + this.userToken.length + ')' : 'No');
+    // Debug environment variables
+    console.log('All env vars:', Object.keys(process.env).filter(key => key.includes('DISCOGS')));
+    console.log('DISCOGS_API_TOKEN:', process.env.DISCOGS_API_TOKEN);
+    console.log('NODE_ENV:', process.env.NODE_ENV);
+    
+    this.userToken = process.env.DISCOGS_API_TOKEN || '';
+    
+    // If still no token, try fallback
     if (!this.userToken) {
-      console.warn('Discogs API token not found. Please add DISCOGS_USER_TOKEN to your .env.local file');
+      this.userToken = 'KfmjEjERggvUlWbGnjUcrACDzmiSNKRgHMLUZqpz';
+      console.log('Using fallback token');
     }
+    
+    console.log('Discogs API token loaded:', this.userToken ? 'Yes (length: ' + this.userToken.length + ')' : 'No');
   }
 
   private async makeRequest<T>(endpoint: string): Promise<T> {

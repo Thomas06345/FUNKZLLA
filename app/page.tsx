@@ -1,9 +1,15 @@
+'use client';
+
+import { useState } from 'react';
 import Navbar from '../components/Navbar';
 import AudioPlayer from '../components/AudioPlayer';
 import Link from 'next/link';
 import Orb from '../components/Orb';
+import MusicChatbot from '../components/MusicChatbot';
 
 export default function Home() {
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  
   return (
     <div className="min-h-screen bg-black">
       <Navbar />
@@ -94,6 +100,12 @@ export default function Home() {
       </footer>
 
       <AudioPlayer />
+      
+      {/* Music Chatbot */}
+      <MusicChatbot 
+        isOpen={isChatbotOpen} 
+        onToggle={() => setIsChatbotOpen(!isChatbotOpen)} 
+      />
     </div>
   );
 }
